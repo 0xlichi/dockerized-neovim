@@ -7,7 +7,7 @@ ARG GID=1000
 RUN pacman -Syu --noconfirm --needed \
   vim lolcat lazygit git curl nodejs npm wget make cmake gcc openssh \
   lua luarocks luajit starship zoxide fzf diffutils which yazi trash-cli \
-  less bat man locate sudo tree \
+  less bat man locate sudo tree go\
   && pacman -Scc --noconfirm
 
 # Build and install Neovim from source

@@ -75,6 +75,7 @@ return {
     -- Augroups
     local attach_group = api.nvim_create_augroup("UserLspAttach", { clear = true })
     local highlight_group = api.nvim_create_augroup("LspHighlight", { clear = true })
+    local hint_group = api.nvim_create_augroup("LspInlayHints", { clear = true })
 
     -- On Attach
     api.nvim_create_autocmd("LspAttach", {
@@ -142,6 +143,23 @@ return {
         -- Inlay Hints
         if client and client:supports_method(methods.textDocument_inlayHint) then
           lsp.inlay_hint.enable(load_hints(), { bufnr = buf })
+
+          -- Hide hints while typing, restore the saved state afterwards
+          api.nvim_clear_autocmds({ group = hint_group, buffer = buf })
+          api.nvim_create_autocmd("InsertEnter", {
+            group = hint_group,
+            buffer = buf,
+            callback = function()
+              lsp.inlay_hint.enable(false, { bufnr = buf })
+            end,
+          })
+          api.nvim_create_autocmd("InsertLeave", {
+            group = hint_group,
+            buffer = buf,
+            callback = function()
+              lsp.inlay_hint.enable(load_hints(), { bufnr = buf })
+            end,
+          })
 
           map("<leader>th", function()
             local on = not load_hints()
@@ -319,39 +337,42 @@ return {
       -- svelte = {},
 
       -- Go
-      -- gopls = {
-      --   settings = {
-      --     gopls = {
-      --       gofumpt = true,
-      --       staticcheck = true,
-      --       semanticTokens = true,
-      --       usePlaceholders = true,
-      --       vulncheck = "Imports",
-      --       diagnosticsDelay = "500ms",
-      --       analyses = {
-      --         shadow = true,
-      --       },
-      --       codelenses = {
-      --         generate = true,
-      --         regenerate_cgo = true,
-      --         run_govulncheck = true,
-      --         tidy = true,
-      --         upgrade_dependency = true,
-      --         vendor = true,
-      --         test = true,
-      --       },
-      --       hints = {
-      --         assignVariableTypes = true,
-      --         compositeLiteralFields = true,
-      --         compositeLiteralTypes = true,
-      --         constantValues = true,
-      --         functionTypeParameters = true,
-      --         parameterNames = true,
-      --         rangeVariableTypes = true,
-      --       },
-      --     },
-      --   },
-      -- },
+      gopls = {
+        settings = {
+          gopls = {
+            gofumpt = true,
+            staticcheck = true,
+            semanticTokens = true,
+            usePlaceholders = true,
+            vulncheck = "Imports",
+            diagnosticsDelay = "500ms",
+
+            analyses = {
+              shadow = true,
+            },
+
+            codelenses = {
+              generate = true,
+              regenerate_cgo = true,
+              run_govulncheck = true,
+              tidy = true,
+              upgrade_dependency = true,
+              vendor = true,
+              test = true,
+            },
+
+            hints = {
+              assignVariableTypes = true,
+              compositeLiteralFields = true,
+              compositeLiteralTypes = true,
+              constantValues = true,
+              functionTypeParameters = true,
+              parameterNames = true,
+              rangeVariableTypes = true,
+            },
+          },
+        },
+      },
 
       -- Zig
       -- zls = {},
