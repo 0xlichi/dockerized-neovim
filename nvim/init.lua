@@ -46,6 +46,7 @@ require("lazy").setup({
     { import = "plugins.treesj" },
     { import = "plugins.debug" },
     { import = "plugins.twilight" },
+    { import = "plugins.symbol-usage" },
     { import = "plugins.harpoon2" },
     { import = "plugins.treesitter-textobjects" },
   },
